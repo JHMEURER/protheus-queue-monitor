@@ -53,13 +53,17 @@
       [ngModel]="filtroStatus"
       (ngModelChange)="mudarFiltro($event)"
     ></po-select>
-    <po-switch
-      name="autoAtualizar"
-      p-label="Atualizar automaticamente"
-      p-label-on="Ligado"
-      p-label-off="Pausado"
-      [(ngModel)]="autoAtualizar"
-    ></po-switch>
+    <div class="ao-vivo" [class.pausado]="!autoAtualizar">
+      <span class="ponto"></span>
+      <span class="ao-vivo-texto">{{ autoAtualizar ? 'Ao vivo · atualiza a cada 2s' : 'Atualização pausada' }}</span>
+      <po-button
+        p-kind="tertiary"
+        p-size="medium"
+        [p-icon]="autoAtualizar ? 'an an-pause' : 'an an-play'"
+        [p-label]="autoAtualizar ? 'Pausar' : 'Retomar'"
+        (p-click)="alternarAtualizacao()"
+      ></po-button>
+    </div>
   </section>
 
   <po-table

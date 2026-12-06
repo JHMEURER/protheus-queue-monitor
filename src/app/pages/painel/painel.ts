@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
+  PoButtonModule,
   PoChartModule,
   PoChartType,
   PoContainerModule,
@@ -54,6 +55,7 @@ const INTERVALO_MS = 2000;
     PoModalModule,
     PoInfoModule,
     PoTagModule,
+    PoButtonModule,
   ],
   templateUrl: './painel.html',
   styleUrl: './painel.css',
@@ -141,6 +143,11 @@ export class Painel {
   carregar(): void {
     this.carregando.set(true);
     this.buscarTudo().subscribe({ next: (r) => this.aplicar(r), error: (e: Error) => this.falhaCarga(e) });
+  }
+
+  alternarAtualizacao(): void {
+    this.autoAtualizar = !this.autoAtualizar;
+    if (this.autoAtualizar) this.carregar();
   }
 
   mudarFiltro(valor: StatusFila | 'TODOS'): void {
