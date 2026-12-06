@@ -1,0 +1,70 @@
+<po-page-default p-title="Novo pedido de venda" p-subtitle="A API valida, grava na fila e responde na hora. O ERP é atualizado depois.">
+  @if (envio(); as e) {
+    <po-container p-title="Pedido enviado">
+      <div class="grade">
+        <po-info p-label="Item na fila" [p-value]="'#' + e.respostas[0]!.resposta.item.id"></po-info>
+        <po-info p-label="Idempotency-Key" [p-value]="e.chave"></po-info>
+      </div>
+
+      <h4>Respostas da API</h4>
+      <ul class="respostas">
+        @for (r of e.respostas; track $index) {
+          <li>
+            <span class="http" [class.http-202]="r.http === 202">HTTP {{ r.http }}</span>
+            @if (r.http === 202) {
+              Pedido aceito e colocado na fila como item #{{ r.resposta.item.id }}.
+            } @else {
+              Chave já conhecida: devolvido o mesmo item #{{ r.resposta.item.id }}, sem criar outro.
+            }
+          </li>
+        }
+      </ul>
+
+      <p class="dica">
+        Simule um sistema que não recebeu a resposta (timeout) e mandou o mesmo pedido de novo:
+      </p>
+      <div class="botoes">
+        <po-button p-label="Reenviar com a mesma chave" p-icon="an an-arrow-counter-clockwise" [p-loading]="enviando()" (p-click)="reenviar()"></po-button>
+        <po-button p-label="Ver no painel" p-kind="primary" (p-click)="irParaPainel()"></po-button>
+        <po-button p-label="Novo pedido" p-kind="tertiary" (p-click)="novo()"></po-button>
+      </div>
+    </po-container>
+  } @else {
+    <po-container p-title="Cabeçalho (SC5)">
+      <div class="grade">
+        <po-select name="cliente" p-label="Cliente / loja" [p-options]="opcoesCliente" [ngModel]="cliente" (ngModelChange)="cliente = $event"></po-select>
+        <po-select name="condicao" p-label="Condição de pagamento" [p-options]="opcoesCondicao" [ngModel]="condicao" (ngModelChange)="condicao = $event"></po-select>
+      </div>
+    </po-container>
+
+    <po-container p-title="Itens (SC6)" class="itens">
+      <div class="grade grade-itens">
+        <po-select name="produto" p-label="Produto" [p-options]="opcoesProduto" [ngModel]="produto" (ngModelChange)="aoTrocarProduto($event)"></po-select>
+        <po-number name="quantidade" p-label="Quantidade" [p-min]="1" [(ngModel)]="quantidade"></po-number>
+        <po-decimal name="preco" p-label="Preço unitário" [p-decimals-length]="2" [(ngModel)]="preco"></po-decimal>
+        <po-select name="tes" p-label="TES" [p-options]="opcoesTes" [ngModel]="tes" (ngModelChange)="tes = $event"></po-select>
+        <po-button class="botao-adicionar" p-label="Adicionar item" p-icon="an an-plus" (p-click)="adicionarItem()"></po-button>
+      </div>
+
+      <po-table
+        [p-columns]="colunasItens"
+        [p-items]="itens()"
+        [p-actions]="acoesItens"
+        [p-hide-columns-manager]="true"
+        p-spacing="small"
+      ></po-table>
+
+      <div class="rodape">
+        <span>Total do pedido: <strong>{{ totalPedido() }}</strong></span>
+        <po-button
+          p-label="Enviar para a fila"
+          p-kind="primary"
+          [p-disabled]="itens().length === 0"
+          [p-loading]="enviando()"
+          (p-click)="enviar()"
+        ></po-button>
+      </div>
+      <p class="dica">Dica: escolha um cliente ou produto bloqueado para ver um erro de negócio no painel.</p>
+    </po-container>
+  }
+</po-page-default>

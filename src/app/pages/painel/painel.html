@@ -1,0 +1,97 @@
+<po-page-default
+  p-title="Fila de integração"
+  p-subtitle="Pedidos de venda a caminho do Protheus (MATA410 via MsExecAuto)"
+  [p-actions]="acoesPagina"
+>
+  @if (modo === 'simulado') {
+    <div class="aviso-demo" role="status">
+      <strong>Modo demonstração.</strong> A fila e os workers estão rodando dentro do seu navegador, com as mesmas
+      regras da API real. Gere pedidos, provoque falhas e reprocesse à vontade.
+    </div>
+  }
+
+  <section class="cards">
+    @for (s of status; track s) {
+      <div class="card" [style.--cor]="cor[s]">
+        <span class="card-titulo">{{ rotulo[s] }}</span>
+        <strong class="card-numero">{{ metricas()[s] }}</strong>
+        <span class="card-descricao">{{ descricao[s] }}</span>
+      </div>
+    }
+  </section>
+
+  <section class="resumo">
+    <po-container class="grafico" p-title="Distribuição">
+      @if (total() > 0) {
+        <po-chart [p-type]="tipoGrafico" [p-series]="series()" [p-height]="240"></po-chart>
+      } @else {
+        <p class="vazio">Fila vazia. Use "Gerar 20 pedidos de teste".</p>
+      }
+    </po-container>
+
+    <po-container class="indicadores" p-title="Indicadores">
+      <div class="indicadores-grade">
+        <po-info p-label="Total de itens" [p-value]="total() + ''"></po-info>
+        <po-info p-label="Taxa de sucesso" [p-value]="sucesso() === null ? '—' : sucesso() + '%'"></po-info>
+        <po-info p-label="Aguardando retentativa" [p-value]="aguardandoRetentativa() + ''"></po-info>
+        <po-info p-label="Fonte" [p-value]="modo === 'api' ? 'API real' : 'Simulada no navegador'"></po-info>
+      </div>
+      <p class="dica">
+        Erro técnico (timeout, lock, AppServer fora) volta para a fila com backoff exponencial.
+        Erro de negócio (cliente ou produto bloqueado) vai direto para <strong>Falhou</strong> e pode ser reprocessado
+        depois de corrigido.
+      </p>
+    </po-container>
+  </section>
+
+  <section class="filtros">
+    <po-select
+      class="filtro-status"
+      name="filtroStatus"
+      p-label="Status"
+      [p-options]="opcoesFiltro"
+      [ngModel]="filtroStatus"
+      (ngModelChange)="mudarFiltro($event)"
+    ></po-select>
+    <po-switch
+      name="autoAtualizar"
+      p-label="Atualizar automaticamente"
+      p-label-on="Ligado"
+      p-label-off="Pausado"
+      [(ngModel)]="autoAtualizar"
+    ></po-switch>
+  </section>
+
+  <po-table
+    [p-columns]="colunas"
+    [p-items]="linhas()"
+    [p-actions]="acoesTabela"
+    [p-loading]="carregando()"
+    [p-hide-columns-manager]="true"
+    [p-striped]="true"
+    p-spacing="small"
+  ></po-table>
+</po-page-default>
+
+<po-modal
+  #detalhe
+  [p-title]="'Item #' + (selecionado()?.id ?? '')"
+  [p-primary-action]="acaoPrimariaModal()"
+  [p-secondary-action]="selecionado()?.status === 'FALHOU' ? acaoFechar : undefined"
+>
+  @if (selecionado(); as item) {
+    <div class="detalhe-grade">
+      <po-info p-label="Status" [p-value]="rotulo[item.status]"></po-info>
+      <po-info p-label="Tentativas" [p-value]="item.tentativas + ' de ' + item.maxTentativas"></po-info>
+      <po-info p-label="Pedido no ERP" [p-value]="item.resultado?.numeroPedido ?? '—'"></po-info>
+      <po-info p-label="Criado em" [p-value]="(item.criadoEm | date: 'dd/MM/yyyy HH:mm:ss') ?? ''"></po-info>
+    </div>
+    @if (item.erro) {
+      <div class="erro">{{ item.erro }}</div>
+    }
+    @if (item.payload) {
+      <h4>Pedido recebido</h4>
+      <pre>{{ json(item.payload) }}</pre>
+    }
+  }
+</po-modal>

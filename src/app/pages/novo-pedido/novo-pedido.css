@@ -1,0 +1,44 @@
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+.grade-itens {
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  .grade-itens { grid-template-columns: 1fr 1fr; }
+}
+
+.itens { display: block; margin-top: 16px; }
+.botao-adicionar { padding-bottom: 4px; }
+
+.rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.dica { margin-top: 12px; font-size: 13px; color: var(--color-neutral-mid-60, #6b7d93); }
+
+.respostas { margin: 8px 0 16px; padding: 0; list-style: none; }
+.respostas li { padding: 6px 0; font-size: 14px; }
+
+.http {
+  display: inline-block;
+  min-width: 82px;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font: 600 12px/1.6 Menlo, monospace;
+  background: #e3f2fb;
+  color: #005a8a;
+}
+.http-202 { background: #e3f7ee; color: #00653f; }
+
+.botoes { display: flex; flex-wrap: wrap; gap: 12px; }

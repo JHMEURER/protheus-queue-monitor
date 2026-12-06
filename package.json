@@ -1,0 +1,39 @@
+{
+  "name": "protheus-queue-monitor",
+  "version": "1.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "start:api": "ng serve --configuration api",
+    "build": "ng build",
+    "build:pages": "ng build --base-href /protheus-queue-monitor/",
+    "test": "ng test --watch=false"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.1",
+  "dependencies": {
+    "@angular/cdk": "~22.2.1",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@po-ui/ng-components": "^22.1.0",
+    "@po-ui/style": "^22.1.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "^0.15.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "description": "Painel em Angular + PO UI para operar a fila de integra\u00e7\u00e3o com o TOTVS Protheus.",
+  "license": "MIT"
+}
